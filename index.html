@@ -71,6 +71,7 @@
     button.danger:hover { background: var(--danger); color: white; }
     button.success { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #86efac; }
     button.success:hover { background: var(--success); color: #070b1a; }
+    button.small { padding: 4px 10px; font-size: 0.8rem; }
 
     .status-badge {
       font-size: 0.78rem;
@@ -136,7 +137,7 @@
       cursor: pointer;
     }
 
-    /* Marcador de jugadores */
+    /* Marcador */
     .scoreboard {
       display: flex;
       gap: 12px;
@@ -175,12 +176,7 @@
       color: var(--gold);
     }
 
-    .player-controls {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-    }
-
+    .player-controls { display: flex; justify-content: center; gap: 6px; }
     .player-controls button { padding: 4px 10px; font-size: 0.8rem; }
 
     /* Modales */
@@ -201,14 +197,14 @@
       background: #0d1633;
       border: 2px solid var(--gold);
       border-radius: 16px;
-      max-width: 820px;
+      max-width: 900px;
       width: 100%;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
-      padding: 28px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
     }
 
@@ -223,40 +219,87 @@
     }
 
     .q-text {
-      font-size: 1.8rem;
+      font-size: 1.7rem;
       font-weight: 700;
       text-align: center;
       line-height: 1.35;
-      padding: 12px 0;
+      padding: 6px 0;
     }
 
     .q-media {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: center;
       align-items: center;
       gap: 12px;
     }
 
     .q-media img {
       max-width: 100%;
-      max-height: 320px;
+      max-height: 260px;
       border-radius: 10px;
       border: 2px solid rgba(255, 255, 255, 0.15);
     }
 
-    .q-answer-box {
-      background: rgba(34, 197, 94, 0.12);
-      border: 2px solid var(--success);
-      border-radius: 10px;
-      padding: 14px;
-      text-align: center;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #86efac;
-      display: none;
+    /* Respuestas múltiples en el modal */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
     }
 
-    .q-answer-box.visible { display: block; }
+    .answer-card {
+      background: #0a1026;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .answer-card:hover { border-color: var(--gold); }
+
+    .answer-card .hidden-label {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 10px 0;
+    }
+
+    .answer-card.revealed.is-correct {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .answer-card.revealed.is-wrong {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .answer-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .is-correct .answer-badge { background: var(--success); color: #052e16; }
+    .is-wrong .answer-badge { background: var(--danger); color: #fff; }
+
+    .answer-card img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
 
     .award-grid {
       display: flex;
@@ -280,37 +323,59 @@
     /* Editor */
     .editor-cat {
       background: #0a1026;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 10px;
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .editor-cat input, .editor-row input, .editor-row textarea {
-      background: #131d3b;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 6px;
-      width: 100%;
-    }
-
-    .editor-row {
-      display: grid;
-      grid-template-columns: 70px 1fr 1fr;
+    .editor-q-block {
+      background: #101936;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      align-items: start;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .editor-media-inputs {
-      grid-column: 2 / -1;
+    .editor-row-top {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 8px;
+    }
+
+    .editor-media-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+
+    .editor-answers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 10px;
+      border-left: 2px solid var(--gold-dim);
+    }
+
+    .editor-answer-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr 115px auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .editor-cat input, .editor-cat select, .editor-cat textarea {
+      background: #131d3b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      width: 100%;
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -342,9 +407,12 @@
       </div>
       <div class="q-text" id="qText"></div>
       <div class="q-media" id="qMedia"></div>
-      <div class="q-answer-box" id="qAnswer"></div>
+
+      <div class="answers-grid" id="answersGrid"></div>
+
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <button class="primary" onclick="toggleAnswer()">Mostrar / Ocultar Respuesta</button>
+        <button class="primary" onclick="revealAllAnswers()">Revelar Todas</button>
+        <button onclick="hideAllAnswers()">Ocultar Todas</button>
         <button id="toggleUsedBtn" onclick="toggleCurrentUsed()">Marcar como Respondida</button>
         <button onclick="closeQuestion()">Cerrar</button>
       </div>
@@ -354,9 +422,9 @@
 
   <!-- Modal Editor -->
   <div class="modal-backdrop" id="editorModal">
-    <div class="modal" style="max-width: 960px;">
+    <div class="modal" style="max-width: 1040px;">
       <div class="q-meta">
-        <span>Configurar Categorías y Preguntas</span>
+        <span>Configurar Categorías, Imágenes y Múltiples Respuestas</span>
         <button class="primary" onclick="saveEditor()">Guardar Cambios</button>
       </div>
       <div id="editorContent" style="display:flex; flex-direction:column; gap:14px;"></div>
@@ -380,6 +448,20 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
+    function makeDefaultQuestion(cat, p) {
+      return {
+        points: p,
+        question: `Pregunta de ${cat} por ${p} pts`,
+        imageUrls: [], // múltiples imágenes separadas por coma en el editor
+        audioUrl: '',
+        answers: [
+          { text: 'Respuesta correcta', imageUrl: '', isCorrect: true },
+          { text: 'Respuesta incorrecta (ejemplo)', imageUrl: '', isCorrect: false }
+        ],
+        used: false
+      };
+    }
+
     const DEFAULT_STATE = {
       players: [
         { name: 'Jugador 1', score: 0 },
@@ -388,47 +470,39 @@
         { name: 'Jugador 4', score: 0 }
       ],
       categories: [
-        {
-          title: 'Cultura General',
-          questions: [100, 200, 300, 400, 500].map(p => ({
-            points: p, question: `Pregunta de Cultura General por ${p} pts`, answer: 'Respuesta correcta', imageUrl: '', audioUrl: '', used: false
-          }))
-        },
-        {
-          title: 'Gaming',
-          questions: [100, 200, 300, 400, 500].map(p => ({
-            points: p, question: `Pregunta de Gaming por ${p} pts`, answer: 'Respuesta correcta', imageUrl: '', audioUrl: '', used: false
-          }))
-        },
-        {
-          title: 'Audio / Música',
-          questions: [100, 200, 300, 400, 500].map(p => ({
-            points: p, question: `¿De dónde viene este audio? (${p} pts)`, answer: 'Nombre del tema/video', imageUrl: '', audioUrl: '', used: false
-          }))
-        },
-        {
-          title: 'Imágenes',
-          questions: [100, 200, 300, 400, 500].map(p => ({
-            points: p, question: `¿Qué ves en esta imagen? (${p} pts)`, answer: 'Respuesta', imageUrl: '', audioUrl: '', used: false
-          }))
-        },
-        {
-          title: 'El Canal / Lore',
-          questions: [100, 200, 300, 400, 500].map(p => ({
-            points: p, question: `Pregunta de lore interno por ${p} pts`, answer: 'Respuesta', imageUrl: '', audioUrl: '', used: false
-          }))
-        }
+        { title: 'Cultura General', questions: [100,200,300,400,500].map(p => makeDefaultQuestion('Cultura General', p)) },
+        { title: 'Gaming', questions: [100,200,300,400,500].map(p => makeDefaultQuestion('Gaming', p)) },
+        { title: 'Audio / Música', questions: [100,200,300,400,500].map(p => makeDefaultQuestion('Audio / Música', p)) },
+        { title: 'Imágenes', questions: [100,200,300,400,500].map(p => makeDefaultQuestion('Imágenes', p)) },
+        { title: 'El Canal / Lore', questions: [100,200,300,400,500].map(p => makeDefaultQuestion('El Canal / Lore', p)) }
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem('jeopardy_state_v1')) || structuredClone(DEFAULT_STATE);
+    // Normaliza datos viejos para que sean compatibles con múltiples respuestas/imágenes
+    function normalizeState(st) {
+      if (!st || !st.categories) return structuredClone(DEFAULT_STATE);
+      st.categories.forEach(cat => {
+        cat.questions.forEach(q => {
+          if (!Array.isArray(q.imageUrls)) {
+            q.imageUrls = q.imageUrl ? [q.imageUrl] : [];
+          }
+          if (!Array.isArray(q.answers)) {
+            q.answers = q.answer ? [{ text: q.answer, imageUrl: '', isCorrect: true }] : [];
+          }
+        });
+      });
+      return st;
+    }
+
+    let state = normalizeState(JSON.parse(localStorage.getItem('jeopardy_state_v1')));
     let currentPos = null;
+    let draftCategories = null;
 
     const statusBadge = document.getElementById('syncStatus');
 
     async function initSync() {
       if (!supabaseClient) {
-        statusBadge.textContent = 'Modo Local (localStorage)';
+        statusBadge.textContent = 'Modo Local';
         renderAll();
         return;
       }
@@ -440,8 +514,8 @@
         .eq('id', ROOM_ID)
         .single();
 
-      if (!error && data && data.data && Object.keys(data.data).length > 0) {
-        state = data.data;
+      if (!error && data && data.data && data.data.categories) {
+        state = normalizeState(data.data);
         localStorage.setItem('jeopardy_state_v1', JSON.stringify(state));
       } else {
         await pushStateToSupabase();
@@ -459,7 +533,7 @@
           filter: `id=eq.${ROOM_ID}`
         }, payload => {
           if (payload.new && payload.new.data && payload.new.data.categories) {
-            state = payload.new.data;
+            state = normalizeState(payload.new.data);
             localStorage.setItem('jeopardy_state_v1', JSON.stringify(state));
             renderAll();
           }
@@ -543,7 +617,6 @@
         const del = document.createElement('button');
         del.className = 'danger';
         del.textContent = '×';
-        del.title = 'Eliminar jugador';
         del.onclick = () => {
           if (confirm(`¿Eliminar a ${p.name}?`)) {
             state.players.splice(idx, 1);
@@ -565,6 +638,7 @@
       }
     }
 
+    // Modal Pregunta
     function openQuestion(col, row) {
       currentPos = { col, row };
       const cat = state.categories[col];
@@ -576,11 +650,12 @@
 
       const media = document.getElementById('qMedia');
       media.innerHTML = '';
-      if (q.imageUrl) {
+      (q.imageUrls || []).forEach(url => {
+        if (!url.trim()) return;
         const img = document.createElement('img');
-        img.src = q.imageUrl;
+        img.src = url.trim();
         media.appendChild(img);
-      }
+      });
       if (q.audioUrl) {
         const audio = document.createElement('audio');
         audio.src = q.audioUrl;
@@ -588,9 +663,20 @@
         media.appendChild(audio);
       }
 
-      const ans = document.getElementById('qAnswer');
-      ans.textContent = q.answer;
-      ans.classList.remove('visible');
+      const grid = document.getElementById('answersGrid');
+      grid.innerHTML = '';
+      (q.answers || []).forEach((ans, idx) => {
+        const card = document.createElement('div');
+        card.className = 'answer-card ' + (ans.isCorrect ? 'is-correct' : 'is-wrong');
+        card.dataset.revealed = 'false';
+        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (clic para revelar)</div>`;
+
+        card.onclick = () => {
+          const isRev = card.dataset.revealed === 'true';
+          setAnswerCardRevealed(card, ans, idx, !isRev);
+        };
+        grid.appendChild(card);
+      });
 
       document.getElementById('toggleUsedBtn').textContent = q.used ? 'Desmarcar como Respondida' : 'Marcar como Respondida';
 
@@ -618,8 +704,34 @@
       document.getElementById('questionModal').classList.add('open');
     }
 
-    function toggleAnswer() {
-      document.getElementById('qAnswer').classList.toggle('visible');
+    function setAnswerCardRevealed(card, ans, idx, show) {
+      card.dataset.revealed = show ? 'true' : 'false';
+      if (!show) {
+        card.classList.remove('revealed');
+        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (clic para revelar)</div>`;
+        return;
+      }
+      card.classList.add('revealed');
+      const badge = `<span class="answer-badge">${ans.isCorrect ? '✓ Correcta' : '✗ Incorrecta'}</span>`;
+      const text = ans.text ? `<div style="font-size:1.15rem; font-weight:700;">${ans.text}</div>` : '';
+      const img = ans.imageUrl ? `<img src="${ans.imageUrl}" />` : '';
+      card.innerHTML = `${badge}${text}${img}`;
+    }
+
+    function revealAllAnswers() {
+      if (!currentPos) return;
+      const q = state.categories[currentPos.col].questions[currentPos.row];
+      document.querySelectorAll('#answersGrid .answer-card').forEach((card, idx) => {
+        setAnswerCardRevealed(card, q.answers[idx], idx, true);
+      });
+    }
+
+    function hideAllAnswers() {
+      if (!currentPos) return;
+      const q = state.categories[currentPos.col].questions[currentPos.row];
+      document.querySelectorAll('#answersGrid .answer-card').forEach((card, idx) => {
+        setAnswerCardRevealed(card, q.answers[idx], idx, false);
+      });
     }
 
     function toggleCurrentUsed() {
@@ -632,8 +744,7 @@
 
     function closeQuestion() {
       document.getElementById('questionModal').classList.remove('open');
-      const audios = document.querySelectorAll('#qMedia audio');
-      audios.forEach(a => a.pause());
+      document.querySelectorAll('#qMedia audio').forEach(a => a.pause());
       currentPos = null;
     }
 
@@ -644,52 +755,104 @@
       saveState();
     }
 
+    // Editor dinámico
     function openEditor() {
+      draftCategories = structuredClone(state.categories);
+      renderEditor();
+      document.getElementById('editorModal').classList.add('open');
+    }
+
+    function renderEditor() {
       const container = document.getElementById('editorContent');
       container.innerHTML = '';
 
-      state.categories.forEach((cat, cIdx) => {
+      draftCategories.forEach((cat, cIdx) => {
         const block = document.createElement('div');
         block.className = 'editor-cat';
-        block.innerHTML = `<input data-cat="${cIdx}" class="cat-title-input" value="${cat.title.replace(/"/g, '&quot;')}" placeholder="Nombre de la categoría" />`;
+
+        const catInput = document.createElement('input');
+        catInput.value = cat.title;
+        catInput.placeholder = 'Nombre de la categoría';
+        catInput.style.fontWeight = '700';
+        catInput.style.fontSize = '1.05rem';
+        catInput.oninput = e => draftCategories[cIdx].title = e.target.value;
+        block.appendChild(catInput);
 
         cat.questions.forEach((q, rIdx) => {
-          const row = document.createElement('div');
-          row.className = 'editor-row';
-          row.innerHTML = `
-            <input type="number" data-c="${cIdx}" data-r="${rIdx}" data-f="points" value="${q.points}" />
-            <input type="text" data-c="${cIdx}" data-r="${rIdx}" data-f="question" value="${q.question.replace(/"/g, '&quot;')}" placeholder="Pregunta" />
-            <input type="text" data-c="${cIdx}" data-r="${rIdx}" data-f="answer" value="${q.answer.replace(/"/g, '&quot;')}" placeholder="Respuesta" />
-            <div class="editor-media-inputs">
-              <input type="text" data-c="${cIdx}" data-r="${rIdx}" data-f="imageUrl" value="${(q.imageUrl || '').replace(/"/g, '&quot;')}" placeholder="URL Imagen (opcional)" />
-              <input type="text" data-c="${cIdx}" data-r="${rIdx}" data-f="audioUrl" value="${(q.audioUrl || '').replace(/"/g, '&quot;')}" placeholder="URL Audio MP3 (opcional)" />
-            </div>
+          const qb = document.createElement('div');
+          qb.className = 'editor-q-block';
+
+          const top = document.createElement('div');
+          top.className = 'editor-row-top';
+          top.innerHTML = `
+            <input type="number" value="${q.points}" title="Puntos" />
+            <input type="text" value="${(q.question || '').replace(/"/g, '&quot;')}" placeholder="Texto de la pregunta" />
           `;
-          block.appendChild(row);
+          top.children[0].oninput = e => q.points = parseInt(e.target.value, 10) || 100;
+          top.children[1].oninput = e => q.question = e.target.value;
+
+          const mediaRow = document.createElement('div');
+          mediaRow.className = 'editor-media-row';
+          mediaRow.innerHTML = `
+            <input type="text" value="${(q.imageUrls || []).join(', ').replace(/"/g, '&quot;')}" placeholder="URLs de imágenes de la pregunta (separadas por coma)" />
+            <input type="text" value="${(q.audioUrl || '').replace(/"/g, '&quot;')}" placeholder="URL Audio MP3 (opcional)" />
+          `;
+          mediaRow.children[0].oninput = e => {
+            q.imageUrls = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
+          };
+          mediaRow.children[1].oninput = e => q.audioUrl = e.target.value.trim();
+
+          const ansList = document.createElement('div');
+          ansList.className = 'editor-answers-list';
+
+          (q.answers || []).forEach((ans, aIdx) => {
+            const item = document.createElement('div');
+            item.className = 'editor-answer-item';
+            item.innerHTML = `
+              <input type="text" value="${(ans.text || '').replace(/"/g, '&quot;')}" placeholder="Texto de la respuesta" />
+              <input type="text" value="${(ans.imageUrl || '').replace(/"/g, '&quot;')}" placeholder="URL Imagen (opcional)" />
+              <select>
+                <option value="true" ${ans.isCorrect ? 'selected' : ''}>✓ Correcta</option>
+                <option value="false" ${!ans.isCorrect ? 'selected' : ''}>✗ Incorrecta</option>
+              </select>
+              <button class="danger small">×</button>
+            `;
+            item.children[0].oninput = e => ans.text = e.target.value;
+            item.children[1].oninput = e => ans.imageUrl = e.target.value.trim();
+            item.children[2].onchange = e => ans.isCorrect = e.target.value === 'true';
+            item.children[3].onclick = () => {
+              q.answers.splice(aIdx, 1);
+              renderEditor();
+            };
+            ansList.appendChild(item);
+          });
+
+          const addAnsBtn = document.createElement('button');
+          addAnsBtn.className = 'small';
+          addAnsBtn.textContent = '+ Agregar otra respuesta';
+          addAnsBtn.style.alignSelf = 'flex-start';
+          addAnsBtn.onclick = () => {
+            q.answers.push({ text: '', imageUrl: '', isCorrect: true });
+            renderEditor();
+          };
+
+          qb.append(top, mediaRow, ansList, addAnsBtn);
+          block.appendChild(qb);
         });
 
         container.appendChild(block);
       });
-
-      document.getElementById('editorModal').classList.add('open');
     }
 
     function saveEditor() {
-      document.querySelectorAll('.cat-title-input').forEach(inp => {
-        state.categories[inp.dataset.cat].title = inp.value.trim() || 'Categoría';
-      });
-      document.querySelectorAll('#editorContent [data-f]').forEach(inp => {
-        const c = inp.dataset.c;
-        const r = inp.dataset.r;
-        const f = inp.dataset.f;
-        state.categories[c].questions[r][f] = f === 'points' ? (parseInt(inp.value, 10) || 100) : inp.value;
-      });
+      state.categories = draftCategories;
       saveState();
       closeEditor();
     }
 
     function closeEditor() {
       document.getElementById('editorModal').classList.remove('open');
+      draftCategories = null;
     }
 
     function exportJSON() {
@@ -710,7 +873,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed.categories && parsed.players) {
-            state = parsed;
+            state = normalizeState(parsed);
             saveState();
           } else {
             alert('El archivo JSON no tiene el formato correcto.');
