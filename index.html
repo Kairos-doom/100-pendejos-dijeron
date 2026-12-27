@@ -64,13 +64,14 @@
       transition: 0.15s ease;
     }
 
-    button:hover { background: #334155; border-color: var(--gold); }
+    button:hover:not(:disabled) { background: #334155; border-color: var(--gold); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     button.primary { background: var(--gold); color: #070b1a; border-color: var(--gold); }
-    button.primary:hover { background: #ffd45e; }
+    button.primary:hover:not(:disabled) { background: #ffd45e; }
     button.danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fca5a5; }
-    button.danger:hover { background: var(--danger); color: white; }
+    button.danger:hover:not(:disabled) { background: var(--danger); color: white; }
     button.success { background: rgba(34, 197, 94, 0.2); border-color: var(--success); color: #86efac; }
-    button.success:hover { background: var(--success); color: #070b1a; }
+    button.success:hover:not(:disabled) { background: var(--success); color: #070b1a; }
     button.small { padding: 4px 10px; font-size: 0.8rem; }
 
     .status-badge {
@@ -80,6 +81,25 @@
       background: rgba(56, 189, 248, 0.15);
       color: var(--neon-blue);
       border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .lock-badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .lock-badge.locked {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .lock-badge.unlocked {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
     }
 
     /* Tablero 5x5 */
@@ -241,7 +261,7 @@
       border: 2px solid rgba(255, 255, 255, 0.15);
     }
 
-    /* Respuestas múltiples en el modal */
+    /* Respuestas múltiples */
     .answers-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -385,12 +405,15 @@
     <h1>100 Dijeron · Concurso</h1>
     <div class="toolbar">
       <span id="syncStatus" class="status-badge">Local</span>
-      <button onclick="openEditor()">Editar Tablero</button>
-      <button onclick="addPlayer()">+ Jugador</button>
-      <button onclick="exportJSON()">Exportar JSON</button>
-      <button onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <span id="lockBadge" class="lock-badge locked">Solo Lectura</span>
+      <button id="lockBtn" class="primary" onclick="toggleAdminAuth()">Desbloquear Host</button>
+      <button id="changePassBtn" class="admin-only" onclick="changeAdminPassword()" style="display:none">Cambiar Clave</button>
+      <button class="admin-only" onclick="openEditor()">Editar Tablero</button>
+      <button class="admin-only" onclick="addPlayer()">+ Jugador</button>
+      <button class="admin-only" onclick="exportJSON()">Exportar JSON</button>
+      <button class="admin-only" onclick="document.getElementById('importFile').click()">Importar JSON</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
-      <button class="danger" onclick="resetBoardUsed()">Reiniciar Partida</button>
+      <button class="danger admin-only" onclick="resetBoardUsed()">Reiniciar Partida</button>
     </div>
   </header>
 
@@ -413,7 +436,7 @@
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
         <button class="primary" onclick="revealAllAnswers()">Revelar Todas</button>
         <button onclick="hideAllAnswers()">Ocultar Todas</button>
-        <button id="toggleUsedBtn" onclick="toggleCurrentUsed()">Marcar como Respondida</button>
+        <button id="toggleUsedBtn" class="admin-only" onclick="toggleCurrentUsed()">Marcar como Respondida</button>
         <button onclick="closeQuestion()">Cerrar</button>
       </div>
       <div class="award-grid" id="awardGrid"></div>
@@ -443,6 +466,90 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_rxldwjZe5vX61HE4LjkizA_M7CnQTkp';
     const ROOM_ID = 'main_game';
 
+    // Hash SHA-256 inicial por defecto ("admin123")
+    const DEFAULT_ADMIN_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+    const PASS_STORAGE_KEY = 'jeopardy_admin_hash_v1';
+
+    let isAdminUnlocked = false;
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getStoredAdminHash() {
+      return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_ADMIN_HASH;
+    }
+
+    function applyAdminLockUI() {
+      const badge = document.getElementById('lockBadge');
+      const lockBtn = document.getElementById('lockBtn');
+      const changePassBtn = document.getElementById('changePassBtn');
+
+      if (isAdminUnlocked) {
+        badge.textContent = 'Host Desbloqueado';
+        badge.className = 'lock-badge unlocked';
+        lockBtn.textContent = 'Bloquear Host';
+        lockBtn.className = '';
+        changePassBtn.style.display = 'inline-block';
+      } else {
+        badge.textContent = 'Solo Lectura';
+        badge.className = 'lock-badge locked';
+        lockBtn.textContent = 'Desbloquear Host';
+        lockBtn.className = 'primary';
+        changePassBtn.style.display = 'none';
+      }
+
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (el.id === 'changePassBtn') return;
+        el.style.display = isAdminUnlocked ? 'inline-block' : 'none';
+      });
+
+      document.querySelectorAll('.admin-disabled').forEach(el => {
+        el.disabled = !isAdminUnlocked;
+      });
+    }
+
+    async function toggleAdminAuth() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        applyAdminLockUI();
+        return;
+      }
+      const pwd = prompt('Ingresa la contraseña de Host:');
+      if (pwd === null) return;
+      const hash = await sha256Hex(pwd);
+      if (hash === getStoredAdminHash()) {
+        isAdminUnlocked = true;
+        applyAdminLockUI();
+      } else {
+        alert('Contraseña incorrecta.');
+      }
+    }
+
+    async function changeAdminPassword() {
+      if (!isAdminUnlocked) return;
+      const nextPwd = prompt('Nueva contraseña de Host (mínimo 4 caracteres):');
+      if (!nextPwd || nextPwd.length < 4) {
+        alert('Contraseña cancelada o muy corta.');
+        return;
+      }
+      const nextHash = await sha256Hex(nextPwd);
+      localStorage.setItem(PASS_STORAGE_KEY, nextHash);
+      alert('Contraseña actualizada en este navegador.');
+    }
+
+    function requireAdmin() {
+      if (!isAdminUnlocked) {
+        alert('Solo el Host con contraseña puede hacer este cambio.');
+        return false;
+      }
+      return true;
+    }
+
+    // =====================================================
+    // CLIENTE SUPABASE Y ESTADO
+    // =====================================================
     let supabaseClient = null;
     if (SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -452,7 +559,7 @@
       return {
         points: p,
         question: `Pregunta de ${cat} por ${p} pts`,
-        imageUrls: [], // múltiples imágenes separadas por coma en el editor
+        imageUrls: [],
         audioUrl: '',
         answers: [
           { text: 'Respuesta correcta', imageUrl: '', isCorrect: true },
@@ -478,17 +585,12 @@
       ]
     };
 
-    // Normaliza datos viejos para que sean compatibles con múltiples respuestas/imágenes
     function normalizeState(st) {
       if (!st || !st.categories) return structuredClone(DEFAULT_STATE);
       st.categories.forEach(cat => {
         cat.questions.forEach(q => {
-          if (!Array.isArray(q.imageUrls)) {
-            q.imageUrls = q.imageUrl ? [q.imageUrl] : [];
-          }
-          if (!Array.isArray(q.answers)) {
-            q.answers = q.answer ? [{ text: q.answer, imageUrl: '', isCorrect: true }] : [];
-          }
+          if (!Array.isArray(q.imageUrls)) q.imageUrls = q.imageUrl ? [q.imageUrl] : [];
+          if (!Array.isArray(q.answers)) q.answers = q.answer ? [{ text: q.answer, imageUrl: '', isCorrect: true }] : [];
         });
       });
       return st;
@@ -501,6 +603,7 @@
     const statusBadge = document.getElementById('syncStatus');
 
     async function initSync() {
+      applyAdminLockUI();
       if (!supabaseClient) {
         statusBadge.textContent = 'Modo Local';
         renderAll();
@@ -549,6 +652,7 @@
     }
 
     function saveState() {
+      if (!requireAdmin()) return;
       localStorage.setItem('jeopardy_state_v1', JSON.stringify(state));
       pushStateToSupabase();
       renderAll();
@@ -557,6 +661,7 @@
     function renderAll() {
       renderBoard();
       renderScoreboard();
+      applyAdminLockUI();
     }
 
     function renderBoard() {
@@ -593,8 +698,9 @@
         const name = document.createElement('div');
         name.className = 'player-name';
         name.textContent = p.name;
-        name.title = 'Clic para editar nombre';
+        name.title = isAdminUnlocked ? 'Clic para editar nombre' : 'Solo Host puede editar';
         name.onclick = () => {
+          if (!requireAdmin()) return;
           const n = prompt('Nuevo nombre:', p.name);
           if (n && n.trim()) { p.name = n.trim(); saveState(); }
         };
@@ -608,16 +714,22 @@
 
         const minus = document.createElement('button');
         minus.textContent = '-100';
-        minus.onclick = () => { p.score -= 100; saveState(); };
+        minus.className = 'admin-disabled';
+        minus.disabled = !isAdminUnlocked;
+        minus.onclick = () => { if (!requireAdmin()) return; p.score -= 100; saveState(); };
 
         const plus = document.createElement('button');
         plus.textContent = '+100';
-        plus.onclick = () => { p.score += 100; saveState(); };
+        plus.className = 'admin-disabled';
+        plus.disabled = !isAdminUnlocked;
+        plus.onclick = () => { if (!requireAdmin()) return; p.score += 100; saveState(); };
 
         const del = document.createElement('button');
-        del.className = 'danger';
+        del.className = 'danger admin-disabled';
         del.textContent = '×';
+        del.disabled = !isAdminUnlocked;
         del.onclick = () => {
+          if (!requireAdmin()) return;
           if (confirm(`¿Eliminar a ${p.name}?`)) {
             state.players.splice(idx, 1);
             saveState();
@@ -631,6 +743,7 @@
     }
 
     function addPlayer() {
+      if (!requireAdmin()) return;
       const n = prompt('Nombre del nuevo jugador:', `Jugador ${state.players.length + 1}`);
       if (n && n.trim()) {
         state.players.push({ name: n.trim(), score: 0 });
@@ -638,7 +751,6 @@
       }
     }
 
-    // Modal Pregunta
     function openQuestion(col, row) {
       currentPos = { col, row };
       const cat = state.categories[col];
@@ -670,7 +782,6 @@
         card.className = 'answer-card ' + (ans.isCorrect ? 'is-correct' : 'is-wrong');
         card.dataset.revealed = 'false';
         card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (clic para revelar)</div>`;
-
         card.onclick = () => {
           const isRev = card.dataset.revealed === 'true';
           setAnswerCardRevealed(card, ans, idx, !isRev);
@@ -688,19 +799,22 @@
         chip.innerHTML = `<span>${p.name}</span>`;
 
         const btnAdd = document.createElement('button');
-        btnAdd.className = 'success';
+        btnAdd.className = 'success admin-disabled';
+        btnAdd.disabled = !isAdminUnlocked;
         btnAdd.textContent = `+${q.points}`;
-        btnAdd.onclick = () => { p.score += q.points; q.used = true; saveState(); closeQuestion(); };
+        btnAdd.onclick = () => { if (!requireAdmin()) return; p.score += q.points; q.used = true; saveState(); closeQuestion(); };
 
         const btnSub = document.createElement('button');
-        btnSub.className = 'danger';
+        btnSub.className = 'danger admin-disabled';
+        btnSub.disabled = !isAdminUnlocked;
         btnSub.textContent = `-${q.points}`;
-        btnSub.onclick = () => { p.score -= q.points; saveState(); };
+        btnSub.onclick = () => { if (!requireAdmin()) return; p.score -= q.points; saveState(); };
 
         chip.append(btnAdd, btnSub);
         awardGrid.appendChild(chip);
       });
 
+      applyAdminLockUI();
       document.getElementById('questionModal').classList.add('open');
     }
 
@@ -735,7 +849,7 @@
     }
 
     function toggleCurrentUsed() {
-      if (!currentPos) return;
+      if (!requireAdmin() || !currentPos) return;
       const q = state.categories[currentPos.col].questions[currentPos.row];
       q.used = !q.used;
       saveState();
@@ -749,14 +863,15 @@
     }
 
     function resetBoardUsed() {
+      if (!requireAdmin()) return;
       if (!confirm('¿Reiniciar todas las casillas y volver puntajes a 0?')) return;
       state.categories.forEach(c => c.questions.forEach(q => q.used = false));
       state.players.forEach(p => p.score = 0);
       saveState();
     }
 
-    // Editor dinámico
     function openEditor() {
+      if (!requireAdmin()) return;
       draftCategories = structuredClone(state.categories);
       renderEditor();
       document.getElementById('editorModal').classList.add('open');
@@ -845,6 +960,7 @@
     }
 
     function saveEditor() {
+      if (!requireAdmin()) return;
       state.categories = draftCategories;
       saveState();
       closeEditor();
@@ -856,6 +972,7 @@
     }
 
     function exportJSON() {
+      if (!requireAdmin()) return;
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -866,6 +983,7 @@
     }
 
     function importJSON(event) {
+      if (!requireAdmin()) return;
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
