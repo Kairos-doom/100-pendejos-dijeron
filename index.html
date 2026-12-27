@@ -280,6 +280,7 @@
       text-align: center;
       cursor: pointer;
       transition: 0.15s ease;
+      user-select: none;
     }
 
     .answer-card:hover { border-color: var(--gold); }
@@ -781,8 +782,8 @@
         const card = document.createElement('div');
         card.className = 'answer-card ' + (ans.isCorrect ? 'is-correct' : 'is-wrong');
         card.dataset.revealed = 'false';
-        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (clic para revelar)</div>`;
-        card.onclick = () => {
+        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (doble clic para revelar)</div>`;
+        card.ondblclick = () => {
           const isRev = card.dataset.revealed === 'true';
           setAnswerCardRevealed(card, ans, idx, !isRev);
         };
@@ -822,7 +823,7 @@
       card.dataset.revealed = show ? 'true' : 'false';
       if (!show) {
         card.classList.remove('revealed');
-        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (clic para revelar)</div>`;
+        card.innerHTML = `<div class="hidden-label">Respuesta #${idx + 1} (doble clic para revelar)</div>`;
         return;
       }
       card.classList.add('revealed');
